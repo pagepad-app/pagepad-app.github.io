@@ -18,12 +18,14 @@
 --sans:Inter,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;
 --mono:ui-monospace,"Cascadia Mono",SFMono-Regular,Consolas,monospace;
 --grad:linear-gradient(120deg,var(--violet),#9d5cff 48%,var(--coral));
---bad:#c92a1d;--good:#087f6f;--placeholder:#7a7396;--code-bg:#17142b;--code-text:#f2efff;--quote-bg:#f1efff;--selection:#d9d0ff}
+--bad:#c92a1d;--good:#087f6f;--placeholder:#7a7396;--code-bg:#17142b;--code-text:#f2efff;--quote-bg:#f1efff;--selection:#d9d0ff;
+--warn-bg:#fff7e6;--warn-border:#ecc27a;--warn-ink:#6b4a00;--warn-icon:#b77900;--strength-track:#e3def2;--strength-weak:#c92a1d;--strength-normal:#b77900;--strength-strong:#087f6f}
 :root[data-theme="dark"]{color-scheme:dark;
 --bg:#0d0b1c;--bg2:#191335;--surface:#17142e;--surface2:#201a42;--ink:#f5f2ff;--ink2:#ddd7f5;--muted:#aaa2c9;--faint:#7f78a3;
 --line:#2b2452;--line2:#443a7d;--violet:#8b6cff;--violet2:#a78bff;--coral:#ff8566;--amber:#ffc14d;--teal:#2dd4bf;
 --header:rgba(17,13,38,.82);--shadow:0 24px 60px rgba(0,0,0,.45),0 4px 16px rgba(0,0,0,.3);
---ring:0 0 0 4px rgba(139,108,255,.30);--bad:#ff9a8a;--good:#5eead4;--placeholder:#a49dbd;--code-bg:#08061a;--code-text:#f2efff;--quote-bg:#201a42;--selection:#443a7d}
+--ring:0 0 0 4px rgba(139,108,255,.30);--bad:#ff9a8a;--good:#5eead4;--placeholder:#a49dbd;--code-bg:#08061a;--code-text:#f2efff;--quote-bg:#201a42;--selection:#443a7d;
+--warn-bg:#2b2210;--warn-border:#8a6a1f;--warn-ink:#ffd98a;--warn-icon:#ffc14d;--strength-track:#2b2452;--strength-weak:#ff9a8a;--strength-normal:#ffc14d;--strength-strong:#5eead4}
 *{box-sizing:border-box;margin:0;padding:0}
 html{scroll-behavior:smooth}
 body{font-family:var(--sans);background:var(--bg);color:var(--ink);min-height:100vh;line-height:1.6;-webkit-font-smoothing:antialiased;overflow-x:hidden}
@@ -109,6 +111,22 @@ input:-webkit-autofill,input:-webkit-autofill:focus{-webkit-text-fill-color:var(
 :root[data-theme="dark"] .slug-pre{background:#f5f2ff;color:#17142b}
 .slug-box input{border-radius:0 16px 16px 0}
 .hint{font-size:13px;color:var(--faint);margin-top:8px;line-height:1.55}.hint.bad{color:var(--bad);font-weight:700}.hint.good{color:var(--good);font-weight:700}
+.code-warning{display:flex;gap:10px;align-items:flex-start;margin-top:10px;padding:12px 14px;background:var(--warn-bg);border:1px solid var(--warn-border);border-radius:14px;color:var(--warn-ink);font-size:13px;line-height:1.55}
+.code-warning svg{flex:none;width:18px;height:18px;margin-top:1px;stroke:var(--warn-icon);fill:none;stroke-width:2.1;stroke-linecap:round;stroke-linejoin:round}
+.code-warning strong{font-weight:800}
+.strength{margin-top:12px}
+.strength-track{height:8px;border-radius:999px;background:var(--strength-track);overflow:hidden}
+.strength-track span{display:block;height:100%;width:0;border-radius:999px;background:var(--faint);transition:width .25s ease,background .25s ease}
+.strength[data-level="weak"] .strength-track span{width:33.333%;background:var(--strength-weak)}
+.strength[data-level="normal"] .strength-track span{width:66.666%;background:var(--strength-normal)}
+.strength[data-level="strong"] .strength-track span{width:100%;background:var(--strength-strong)}
+.strength-row{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:7px;font-size:13px;color:var(--muted)}
+.strength-row strong{font-weight:800;color:var(--ink2)}
+.strength-label{font-weight:850;color:var(--faint)}
+.strength[data-level="weak"] .strength-label{color:var(--strength-weak)}
+.strength[data-level="normal"] .strength-label{color:var(--strength-normal)}
+.strength[data-level="strong"] .strength-label{color:var(--strength-strong)}
+.strength-hint{font-size:12.5px;color:var(--faint);line-height:1.5;margin-top:2px}
 .toolbar{display:flex;gap:5px;flex-wrap:wrap;margin-bottom:12px;padding:7px;background:var(--ink);border-radius:16px}
 :root[data-theme="dark"] .toolbar{background:#08061a;border:1px solid var(--line)}
 .toolbar button{background:transparent;border:0;color:#d9d0ff;min-width:40px;height:37px;padding:0 12px;border-radius:11px;cursor:pointer;font-size:13.5px;font-weight:750;transition:.18s}
@@ -353,8 +371,16 @@ nav button.active{box-shadow:0 10px 22px rgba(23,20,43,.24),inset 0 1px 0 rgba(2
           </div>
           <div>
             <label class="f" for="edit-code">Edit code</label>
-            <input type="text" id="edit-code" placeholder="Secret code to edit later" autocomplete="off">
-            <div class="hint">Remember this. Without it, nobody can edit your page — not even you.</div>
+            <input type="text" id="edit-code" placeholder="Secret code to edit later" autocomplete="off" aria-describedby="edit-code-strength edit-code-warning">
+            <div class="strength" id="edit-code-strength" data-level="empty" role="status" aria-live="polite">
+              <div class="strength-track" aria-hidden="true"><span></span></div>
+              <div class="strength-row"><strong>Security level</strong><span class="strength-label">Not set</span></div>
+              <div class="strength-hint">Weak codes cannot publish. Strong is 12+ characters with at least 3 types: small letters, capital letters, numbers, symbols.</div>
+            </div>
+            <div class="code-warning" id="edit-code-warning" role="note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>
+              <span><strong>Use a long edit code (8+ characters).</strong> Short codes can be guessed. Anyone with the link can read the page, but cannot see or change your code. Remember it — without it, nobody can edit your page, not even you.</span>
+            </div>
           </div>
         </div>
 
@@ -475,7 +501,16 @@ nav button.active{box-shadow:0 10px 22px rgba(23,20,43,.24),inset 0 1px 0 rgba(2
         <div class="row">
           <div>
             <label class="f" for="edit-new-code">New edit code (optional)</label>
-            <input type="text" id="edit-new-code" placeholder="Leave empty to keep old code" autocomplete="off">
+            <input type="text" id="edit-new-code" placeholder="Leave empty to keep old code" autocomplete="off" aria-describedby="edit-new-code-strength edit-new-code-warning">
+            <div class="strength" id="edit-new-code-strength" data-level="empty" role="status" aria-live="polite">
+              <div class="strength-track" aria-hidden="true"><span></span></div>
+              <div class="strength-row"><strong>Security level</strong><span class="strength-label">Keep old code</span></div>
+              <div class="strength-hint">Leave empty to keep the old code. A new weak code cannot save. Strong is 12+ characters with at least 3 types.</div>
+            </div>
+            <div class="code-warning" id="edit-new-code-warning" role="note">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 2.5 20h19L12 3z"/><path d="M12 10v4"/><path d="M12 17.5h.01"/></svg>
+              <span><strong>Use a long edit code (8+ characters).</strong> Short codes can be guessed. Anyone with the link can read the page, but cannot see or change your code.</span>
+            </div>
           </div>
           <div>
             <label class="f">Link</label>
@@ -770,6 +805,44 @@ function toast(msg, isErr){
   clearTimeout(toastTimer);
   toastTimer = setTimeout(function(){ t.className = "toast"; }, 3400);
 }
+
+/* Edit-code security level, same rules as LinkUp passwords */
+function codeStrength(code){
+  code = String(code || "");
+  if(!code) return {level:"empty", label:"Not set", classes:0};
+  var classes = 0;
+  if(/[a-z]/.test(code)) classes++;
+  if(/[A-Z]/.test(code)) classes++;
+  if(/[0-9]/.test(code)) classes++;
+  if(/[^A-Za-z0-9]/.test(code)) classes++;
+  if(code.length < 8 || classes <= 1) return {level:"weak", label:"Weak", classes:classes};
+  if(code.length >= 12 && classes >= 3) return {level:"strong", label:"Strong", classes:classes};
+  return {level:"normal", label:"Normal", classes:classes};
+}
+function updateStrength(inputId, meterId, emptyLabel){
+  var input = $(inputId), meter = $(meterId);
+  if(!input || !meter) return codeStrength("");
+  var result = codeStrength(input.value.trim());
+  meter.setAttribute("data-level", result.level);
+  var label = meter.querySelector(".strength-label");
+  if(label) label.textContent = result.level === "empty" ? (emptyLabel || result.label) : result.label;
+  return result;
+}
+function refreshStrengthMeters(){
+  updateStrength("edit-code", "edit-code-strength", "Not set");
+  updateStrength("edit-new-code", "edit-new-code-strength", "Keep old code");
+}
+function confirmNormalCode(action, onContinue){
+  openModal({
+    title:"Normal security level",
+    text:"This edit code is Normal, not Strong. It may be guessed more easily than a 12+ character code with at least 3 types (small letters, capital letters, numbers, symbols). Continue anyway?",
+    okLabel:"Continue anyway",
+    okClass:"btn",
+    needCode:false,
+    onOk:function(){ onContinue(); }
+  });
+}
+
 function fmtDate(ts){
   var d = new Date(ts);
   return d.toLocaleDateString(undefined,{day:"numeric",month:"short",year:"numeric"}) +
@@ -974,19 +1047,12 @@ function checkSlug(){
   return true;
 }
 slugInput.addEventListener("input", checkSlug);
+$("edit-code").addEventListener("input", function(){ updateStrength("edit-code", "edit-code-strength", "Not set"); });
+$("edit-new-code").addEventListener("input", function(){ updateStrength("edit-new-code", "edit-new-code-strength", "Keep old code"); });
+refreshStrengthMeters();
 
 /* Publish */
-$("publish-btn").addEventListener("click", function(){
-  var text = editor.value.trim();
-  if(!text){ toast("Write something first, then publish.", true); editor.focus(); return; }
-  if(!checkSlug()){ toast("Fix your link first.", true); slugInput.focus(); return; }
-  var code = $("edit-code").value.trim();
-  if(code.length < 4){
-    toast("Set an edit code of at least 4 characters. You need it to edit later.", true);
-    $("edit-code").focus(); return;
-  }
-  var slug = cleanSlug(slugInput.value) || randomSlug();
-  if(SAMPLE_SLUGS.indexOf(slug)!==-1){ toast("That link is taken. Pick another.", true); return; }
+function doPublish(code, slug){
   var btn = $("publish-btn"); btn.disabled = true;
   hashCodeAsync(code).then(function(ch){
     return fetch(SB_URL+"/rest/v1/pagepad_pages",{method:"POST",
@@ -1006,6 +1072,24 @@ $("publish-btn").addEventListener("click", function(){
     toast("Published. Your page is live at pagepad/" + slug);
     go("#/p/" + slug);
   }).catch(function(){ btn.disabled=false; toast("No connection to server. Try again.", true); });
+}
+$("publish-btn").addEventListener("click", function(){
+  var text = editor.value.trim();
+  if(!text){ toast("Write something first, then publish.", true); editor.focus(); return; }
+  if(!checkSlug()){ toast("Fix your link first.", true); slugInput.focus(); return; }
+  var code = $("edit-code").value.trim();
+  var strength = updateStrength("edit-code", "edit-code-strength", "Not set");
+  if(strength.level === "empty" || strength.level === "weak"){
+    toast("Weak edit code. Use at least 8 characters with more than one type (letters, numbers, symbols).", true);
+    $("edit-code").focus(); return;
+  }
+  var slug = cleanSlug(slugInput.value) || randomSlug();
+  if(SAMPLE_SLUGS.indexOf(slug)!==-1){ toast("That link is taken. Pick another.", true); return; }
+  if(strength.level === "normal"){
+    confirmNormalCode("publish", function(){ doPublish(code, slug); });
+    return;
+  }
+  doPublish(code, slug);
 });
 
 $("sample-btn").addEventListener("click", function(){
@@ -1027,6 +1111,7 @@ $("sample-btn").addEventListener("click", function(){
 });
 $("clear-btn").addEventListener("click", function(){
   editor.value = ""; slugInput.value = ""; $("edit-code").value = "";
+  refreshStrengthMeters();
   refreshPreview(); checkSlug(); editor.focus();
 });
 
@@ -1202,6 +1287,7 @@ function tryUnlock(){
   $("edit-editor").value = page.text;
   $("edit-slug").value = editSlug;
   $("edit-new-code").value = "";
+  updateStrength("edit-new-code", "edit-new-code-strength", "Keep old code");
   $("edit-preview").innerHTML = renderMd(page.text);
   toast("Page unlocked. Make your changes and save.");
     });
@@ -1214,17 +1300,7 @@ $("edit-editor").addEventListener("input", function(){
   $("edit-preview").innerHTML = renderMd($("edit-editor").value);
 });
 $("edit-cancel").addEventListener("click", function(){ go("#/p/" + editSlug); });
-$("save-btn").addEventListener("click", function(){
-  if(!editUnlocked) return;
-  var text = $("edit-editor").value;
-  if(!text.trim()){ toast("Page text cannot be empty.", true); return; }
-  var newCode = $("edit-new-code").value.trim();
-  if(newCode && newCode.length < 4){
-    toast("New edit code must be at least 4 characters.", true); return;
-  }
-  if(SAMPLE_SLUGS.indexOf(editSlug)!==-1){
-    toast("Sample pages are read-only. Publish your own page to edit.", true); return;
-  }
+function doSave(text, newCode){
   var btn=$("save-btn"); btn.disabled=true;
   (newCode ? hashCodeAsync(newCode) : Promise.resolve(""))
     .then(function(nch){
@@ -1237,7 +1313,26 @@ $("save-btn").addEventListener("click", function(){
         toast(newCode ? "Saved. Your new edit code is active." : "Changes saved.");
         go("#/p/" + editSlug);
       }else toast("Could not save. Wrong edit code or no connection.", true);
-    });
+    }).catch(function(){ btn.disabled=false; toast("Could not save. No connection.", true); });
+}
+$("save-btn").addEventListener("click", function(){
+  if(!editUnlocked) return;
+  var text = $("edit-editor").value;
+  if(!text.trim()){ toast("Page text cannot be empty.", true); return; }
+  var newCode = $("edit-new-code").value.trim();
+  var strength = updateStrength("edit-new-code", "edit-new-code-strength", "Keep old code");
+  if(newCode && strength.level === "weak"){
+    toast("Weak new edit code. Use at least 8 characters with more than one type, or leave it empty to keep the old code.", true);
+    $("edit-new-code").focus(); return;
+  }
+  if(SAMPLE_SLUGS.indexOf(editSlug)!==-1){
+    toast("Sample pages are read-only. Publish your own page to edit.", true); return;
+  }
+  if(newCode && strength.level === "normal"){
+    confirmNormalCode("save", function(){ doSave(text, newCode); });
+    return;
+  }
+  doSave(text, newCode);
 });
 
 /* ================= Modal ================= */
@@ -1246,12 +1341,13 @@ function openModal(opts){
   $("modal-title").textContent = opts.title;
   $("modal-text").textContent = opts.text;
   $("modal-ok").textContent = opts.okLabel || "Confirm";
+  $("modal-ok").className = opts.okClass || "btn danger";
   $("modal-code-wrap").style.display = opts.needCode ? "block" : "none";
   $("modal-code").value = "";
   $("modal-hint").textContent = "";
   modalOnOk = opts.onOk;
   $("modal-bg").className = "modal-bg show";
-  if(opts.needCode) setTimeout(function(){ $("modal-code").focus(); }, 60);
+  setTimeout(function(){ (opts.needCode ? $("modal-code") : $("modal-ok")).focus(); }, 60);
 }
 function closeModal(){ $("modal-bg").className = "modal-bg"; modalOnOk = null; }
 $("modal-cancel").addEventListener("click", closeModal);
