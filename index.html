@@ -702,15 +702,13 @@ function sbHeaders(extra){
   return h;
 }
 function rowToPage(r){
-  return {slug:r.slug,text:r.text,codeHash:r.code_hash,views:r.views||0,
+  return {slug:r.slug,text:r.text,views:r.views||0,
           createdAt:Date.parse(r.created_at)||Date.now(),
           updatedAt:Date.parse(r.updated_at)||Date.now()};
 }
 function fetchPage(slug){
   if(pageCache[slug]) return Promise.resolve(pageCache[slug]);
-  return fetch(SB_URL+"/rest/v1/pagepad_pages?slug=eq."+encodeURIComponent(slug)+"&select=*",
-               {headers:sbHeaders()})
-    .then(function(r){ return r.ok ? r.json() : []; })
+  return rpc("pagepad_get",{p_slug:slug})
     .then(function(rows){
       if(rows && rows[0]){ var pg=rowToPage(rows[0]); pageCache[slug]=pg; return pg; }
       return samplePage(slug);
@@ -963,9 +961,9 @@ function checkSlug(){
   }
   slugHint.textContent = "Checking pagepad/" + slug + " ...";
   slugHint.className = "hint";
-  fetchPage(slug).then(function(pg){
+  rpc("pagepad_exists",{p_slug:slug}).then(function(exists){
     if(cleanSlug(slugInput.value)!==slug) return;
-    if(pg && SAMPLE_SLUGS.indexOf(slug)===-1){
+    if(exists===true && SAMPLE_SLUGS.indexOf(slug)===-1){
       slugHint.textContent = "pagepad/" + slug + " is already taken.";
       slugHint.className = "hint bad";
     }else{
@@ -992,12 +990,13 @@ $("publish-btn").addEventListener("click", function(){
   var btn = $("publish-btn"); btn.disabled = true;
   hashCodeAsync(code).then(function(ch){
     return fetch(SB_URL+"/rest/v1/pagepad_pages",{method:"POST",
-      headers:sbHeaders({"Prefer":"return=representation"}),
+      headers:sbHeaders({"Prefer":"return=minimal"}),
       body:JSON.stringify({slug:slug,text:editor.value,code_hash:ch})})
       .then(function(r){
         if(r.status===409){ toast("That link was just taken. Pick another.", true); return null; }
         if(!r.ok){ toast("Server could not publish. Try again.", true); return null; }
-        return r.json();
+        return [{slug:slug,text:editor.value,views:0,
+                 created_at:new Date().toISOString(),updated_at:new Date().toISOString()}];
       });
   }).then(function(rows){
     btn.disabled = false;
@@ -1184,7 +1183,14 @@ function tryUnlock(){
   if(!page) return;
   var code = $("unlock-code").value;
   hashCodeAsync(code).then(function(ch){
-    if(ch !== page.codeHash && hashCode(code) !== page.codeHash){
+    var check = (SAMPLE_SLUGS.indexOf(editSlug)!==-1)
+      ? Promise.resolve(code === "demo1234")
+      : rpc("pagepad_check",{p_slug:editSlug,p_code_hash:ch}).then(function(ok){
+          return ok===true ? true
+            : rpc("pagepad_check",{p_slug:editSlug,p_code_hash:hashCode(code)});
+        });
+    return check.then(function(ok){
+    if(ok !== true){
       $("unlock-hint").textContent = "Wrong edit code. Try again.";
       $("unlock-hint").className = "hint bad";
       return;
@@ -1198,6 +1204,7 @@ function tryUnlock(){
   $("edit-new-code").value = "";
   $("edit-preview").innerHTML = renderMd(page.text);
   toast("Page unlocked. Make your changes and save.");
+    });
   });
 }
 $("unlock-btn").addEventListener("click", tryUnlock);
@@ -1297,7 +1304,7 @@ window.addEventListener("hashchange", route);
             "- Publish, copy the link, and share it\n\n" +
             "> The edit code for this sample page is: demo1234\n\n" +
             "Use the Edit button below with that code to see how editing works.",
-      codeHash: hashCode("demo1234"),
+      
       createdAt: now, updatedAt: now, views: 0
     };
   }
@@ -1307,7 +1314,7 @@ window.addEventListener("hashchange", route);
     "weekend-plan": "# Weekend Trip Plan\n\n## Saturday\n- Leave at 7:00 am\n- Breakfast on the highway\n- Reach before noon\n\n## Budget\n| Item | Cost |\n| --- | --- |\n| Fuel | Rs 8,000 |\n| Food | Rs 5,000 |\n| Stay | Rs 7,000 |"
   };
   Object.keys(samples).forEach(function(slug, i){
-    SAMPLES[slug] = {slug:slug,text:samples[slug],codeHash:hashCode("demo1234"),createdAt:now-(i+1)*86400000,updatedAt:now-i*3600000,views:0};
+    SAMPLES[slug] = {slug:slug,text:samples[slug],createdAt:now-(i+1)*86400000,updatedAt:now-i*3600000,views:0};
   });
 })();
 
